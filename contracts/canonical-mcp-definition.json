@@ -1,0 +1,158 @@
+{
+  "documentStandard" : "FORGESPHERE_CANONICAL_MCP_DEFINITION",
+  "documentVersion" : "1.0",
+  "targetProtocolVersion" : "2026-07-28",
+  "sourceType" : "MCP_DEFINITION",
+  "sourceDocumentStandard" : "FORGESPHERE_MCP_DEFINITION",
+  "tools" : [ {
+    "name" : "get_latest_rates",
+    "description" : "Convert an amount at the latest published exchange rates",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "base" : {
+          "type" : "string",
+          "default" : "EUR",
+          "description" : "Three-letter code of the currency to convert from, such as USD."
+        },
+        "symbols" : {
+          "type" : "string",
+          "description" : "Comma-separated three-letter codes to convert to, such as INR,EUR. All currencies when left out."
+        },
+        "amount" : {
+          "type" : "number",
+          "default" : 1,
+          "minimum" : 0.01,
+          "description" : "Amount of the base currency to convert."
+        }
+      },
+      "required" : [ "base" ]
+    },
+    "outputSchema" : { },
+    "bindingType" : "HTTP",
+    "http" : {
+      "method" : "GET",
+      "path" : "/v1/latest",
+      "pathParams" : [ ],
+      "query" : [ {
+        "arg" : "base",
+        "name" : "base"
+      }, {
+        "arg" : "symbols",
+        "name" : "symbols"
+      }, {
+        "arg" : "amount",
+        "name" : "amount"
+      } ],
+      "headers" : [ ]
+    },
+    "annotations" : {
+      "readOnlyHint" : true,
+      "idempotentHint" : true,
+      "openWorldHint" : true
+    }
+  }, {
+    "name" : "get_rates_on_date",
+    "description" : "Convert an amount at the exchange rates of a past date",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "date" : {
+          "type" : "string",
+          "description" : "The date as YYYY-MM-DD, from 1999-01-04. A weekend or holiday gives the last working day before it."
+        },
+        "base" : {
+          "type" : "string",
+          "default" : "EUR",
+          "description" : "Three-letter code of the currency to convert from, such as USD."
+        },
+        "symbols" : {
+          "type" : "string",
+          "description" : "Comma-separated three-letter codes to convert to, such as INR,EUR. All currencies when left out."
+        },
+        "amount" : {
+          "type" : "number",
+          "default" : 1,
+          "minimum" : 0.01,
+          "description" : "Amount of the base currency to convert."
+        }
+      },
+      "required" : [ "date", "base" ]
+    },
+    "outputSchema" : { },
+    "bindingType" : "HTTP",
+    "http" : {
+      "method" : "GET",
+      "path" : "/v1/{date}",
+      "pathParams" : [ "date" ],
+      "query" : [ {
+        "arg" : "base",
+        "name" : "base"
+      }, {
+        "arg" : "symbols",
+        "name" : "symbols"
+      }, {
+        "arg" : "amount",
+        "name" : "amount"
+      } ],
+      "headers" : [ ]
+    },
+    "annotations" : {
+      "readOnlyHint" : true,
+      "idempotentHint" : true,
+      "openWorldHint" : true
+    }
+  }, {
+    "name" : "list_currencies",
+    "description" : "List the currencies that have exchange rates, with their names",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : { },
+      "required" : [ ]
+    },
+    "outputSchema" : { },
+    "bindingType" : "HTTP",
+    "http" : {
+      "method" : "GET",
+      "path" : "/v1/currencies",
+      "pathParams" : [ ],
+      "query" : [ ],
+      "headers" : [ ]
+    },
+    "annotations" : {
+      "readOnlyHint" : true,
+      "idempotentHint" : true,
+      "openWorldHint" : true
+    }
+  } ],
+  "resources" : [ {
+    "uri" : "docs://usage-guide",
+    "name" : "usage_guide",
+    "description" : "How to use this currency exchange server",
+    "mimeType" : "text/plain",
+    "text" : "Call list_currencies to see the supported codes. Call get_latest_rates to convert at the latest rates, and get_rates_on_date for a past date. Rates are daily reference rates, not live trading prices."
+  } ],
+  "prompts" : [ {
+    "name" : "compare_rates",
+    "description" : "Compare today's rate with a past date",
+    "template" : "Compare the {{base}} to {{target}} exchange rate today with {{date}}. Use get_latest_rates and get_rates_on_date, then state the change in percent.",
+    "arguments" : [ {
+      "name" : "base",
+      "description" : "Currency to convert from",
+      "required" : true
+    }, {
+      "name" : "target",
+      "description" : "Currency to convert to",
+      "required" : true
+    }, {
+      "name" : "date",
+      "description" : "Past date as YYYY-MM-DD",
+      "required" : true
+    } ],
+    "role" : "user",
+    "messages" : [ {
+      "role" : "user",
+      "template" : "Compare the {{base}} to {{target}} exchange rate today with {{date}}. Use get_latest_rates and get_rates_on_date, then state the change in percent."
+    } ]
+  } ]
+}
